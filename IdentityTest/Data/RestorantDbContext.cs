@@ -19,6 +19,34 @@ namespace IdentityTest.Data
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            builder.Entity<Sector>()
+            .HasMany(s => s.Tables)
+            .WithOne(t => t.Sector)
+            .HasForeignKey(t => t.SectorId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+
+            builder.Entity<Table>()
+                .HasMany(t => t.Bookings)
+                .WithMany(b => b.Tables)
+                .UsingEntity<Dictionary<string, object>>(
+                    "BookingTable",
+                    j => j.HasOne<Booking>()
+                          .WithMany()
+                          .HasForeignKey("BookingsId")
+                          .OnDelete(DeleteBehavior.Cascade),
+                    j => j.HasOne<Table>()
+                          .WithMany()
+                          .HasForeignKey("TablesId")
+                          .OnDelete(DeleteBehavior.Restrict)
+                );
+
+            builder.Entity<User>()
+                .HasMany(u => u.Bookings)
+                .WithOne(b => b.User)
+                .HasForeignKey(b => b.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             base.OnModelCreating(builder);
         }
 

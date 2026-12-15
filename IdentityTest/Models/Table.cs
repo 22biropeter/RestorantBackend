@@ -17,6 +17,7 @@ namespace RestorantBackend.Models
         public int SectorId { get; set; }
 
         public Sector? Sector { get; set; }
+        public IList<Booking> Bookings { get; set; }
 
     }
 }

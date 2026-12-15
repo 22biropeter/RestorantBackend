@@ -24,6 +24,8 @@ namespace IdentityTest
 
             builder.Services.AddIdentityApiEndpoints<User>(options =>
             {
+                
+
                 if (builder.Environment.IsDevelopment())
                 {
                     options.SignIn.RequireConfirmedEmail = false;
@@ -36,7 +38,7 @@ namespace IdentityTest
                 }
                 else
                 {
-                    options.SignIn.RequireConfirmedAccount = true;
+                    options.SignIn.RequireConfirmedEmail = true;
 
                     options.Password.RequireDigit = true;
                     options.Password.RequireLowercase = true;
@@ -84,6 +86,8 @@ namespace IdentityTest
                     {
                         UserName = "admin",
                         Email = "admin@admin.com",
+                        EmailConfirmed = true,
+                        PhoneNumberConfirmed = true,
                     };
                     await userManager.CreateAsync(admin);
 
