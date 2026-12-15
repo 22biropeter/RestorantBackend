@@ -1,9 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using RestorantBackend.Models;
 
 namespace IdentityTest.Models.Identity
 {
     public class User : IdentityUser
     {
-        public List<Pet> Pets { get; set; } = new();
+        public List<Booking>? Bookings { get; set; }
     }
 }

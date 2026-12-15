@@ -3,6 +3,7 @@ using IdentityTest.Models.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using RestorantBackend.Models;
 
 namespace IdentityTest.Data
 {
@@ -12,7 +13,9 @@ namespace IdentityTest.Data
         {
         }
 
-        public DbSet<Pet> Pets { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
+        public DbSet<Table> Tables { get; set; }
+        public DbSet<Sector> Sectors { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
