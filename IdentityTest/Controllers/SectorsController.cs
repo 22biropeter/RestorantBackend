@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using RestorantBackend.Models;
+using RestorantBackend.DTOs;
 using IdentityTest.Data;
 using Microsoft.AspNetCore.Authorization;
-using RestorantBackend.DTOs.SectorDTOs;
 using Microsoft.AspNetCore.Identity;
 using IdentityTest.Models.Identity;
 
@@ -22,15 +21,15 @@ public class SectorsController : ControllerBase
 
     // GET: api/Sector
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<SectorGetDTO>>> GetSector()
+    public async Task<ActionResult<IEnumerable<SectorDTOs.Get>>> GetSector()
     {
         var sectors = await _context.Sectors.ToListAsync();
-        return sectors.Select(SectorGetDTO.FromSector).ToList();
+        return sectors.Select(SectorDTOs.Get.FromSector).ToList();
     }
 
     // GET: api/Sector/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<SectorGetDTO>> GetSector(int id)
+    public async Task<ActionResult<SectorDTOs.Get>> GetSector(int id)
     {
         var sector = await _context.Sectors.FindAsync(id);
 
@@ -39,13 +38,13 @@ public class SectorsController : ControllerBase
             return NotFound();
         }
 
-        return SectorGetDTO.FromSector(sector);
+        return SectorDTOs.Get.FromSector(sector);
     }
 
     // PUT: api/Sector/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutSector(int? id, SectorPutDTO sector)
+    public async Task<IActionResult> PutSector(int? id, SectorDTOs.Put sector)
     {
         if (!_context.Sectors.Any(e => e.Id == id))
         {
@@ -54,7 +53,7 @@ public class SectorsController : ControllerBase
 
         var existingSector = await _context.Sectors.FindAsync(id);
 
-        SectorPutDTO.SetSelector(existingSector, sector);
+        SectorDTOs.Put.SetSelector(existingSector, sector);
 
         _context.Entry(existingSector).State = EntityState.Modified;
 
@@ -80,13 +79,13 @@ public class SectorsController : ControllerBase
     // POST: api/Sector
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<SectorGetDTO>> PostSector(SectorPostDTO sectorPostDTO)
+    public async Task<ActionResult<SectorDTOs.Get>> PostSector(SectorDTOs.Post sectorPostDTO)
     {
-        var sector = SectorPostDTO.ToSector(sectorPostDTO);
+        var sector = SectorDTOs.Post.ToSector(sectorPostDTO);
         _context.Sectors.Add(sector);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("GetSector", new { id = sector.Id }, SectorGetDTO.FromSector(sector));
+        return CreatedAtAction("GetSector", new { id = sector.Id }, SectorDTOs.Get.FromSector(sector));
     }
 
     // DELETE: api/Sector/5
