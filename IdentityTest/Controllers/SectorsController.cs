@@ -23,7 +23,7 @@ public class SectorsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<SectorDTOs.Get>>> GetSector()
     {
-        var sectors = await _context.Sectors.ToListAsync();
+        var sectors = await _context.Sectors.Include(s => s.Tables).ToListAsync();
         return sectors.Select(SectorDTOs.Get.FromSector).ToList();
     }
 
@@ -31,7 +31,7 @@ public class SectorsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<SectorDTOs.Get>> GetSector(int id)
     {
-        var sector = await _context.Sectors.FindAsync(id);
+        var sector = await _context.Sectors.Include(s => s.Tables).FirstAsync(s => s.Id == id);
 
         if (sector == null)
         {
@@ -51,7 +51,7 @@ public class SectorsController : ControllerBase
             return BadRequest($"Sector with id {id} not found");
         }
 
-        var existingSector = await _context.Sectors.FindAsync(id);
+        var existingSector = await _context.Sectors.Include(s => s.Tables).FirstOrDefaultAsync(s => s.Id == id);
 
         SectorDTOs.Put.SetSelector(existingSector, sector);
 

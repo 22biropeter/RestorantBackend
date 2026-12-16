@@ -68,10 +68,22 @@ namespace IdentityTest
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())
-            using (var scope = app.Services.CreateScope())
             {
+                using var scope = app.Services.CreateScope();
+                var dbContext = scope.ServiceProvider.GetRequiredService<RestorantDbContext>();
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
                 var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+
+                var adminUsers = await dbContext.Users
+                    .Where(user => user.NormalizedEmail == "ADMIN@ADMIN.COM")
+                    .OrderBy(user => user.Id)
+                    .ToListAsync();
+
+                if (adminUsers.Count > 1)
+                {
+                    dbContext.Users.RemoveRange(adminUsers.Skip(1));
+                    await dbContext.SaveChangesAsync();
+                }
 
                 if (!await roleManager.RoleExistsAsync("Admin"))
                 {
@@ -89,9 +101,8 @@ namespace IdentityTest
                         EmailConfirmed = true,
                         PhoneNumberConfirmed = true,
                     };
-                    await userManager.CreateAsync(admin);
-
-                    admin.PasswordHash = userManager.PasswordHasher.HashPassword(admin, "admin");
+                    var createResult = await userManager.CreateAsync(admin, "admin");
+                    EnsureIdentityOperationSucceeded(createResult);
                 }
 
                 if (admin != null && !await userManager.IsInRoleAsync(admin, "Admin"))
@@ -117,6 +128,15 @@ namespace IdentityTest
             app.MapControllers();
 
             app.Run();
+        }
+
+        private static void EnsureIdentityOperationSucceeded(IdentityResult result)
+        {
+            if (!result.Succeeded)
+            {
+                var errors = string.Join(", ", result.Errors.Select(error => error.Description));
+                throw new InvalidOperationException($"Admin user setup failed: {errors}");
+            }
         }
     }
 }

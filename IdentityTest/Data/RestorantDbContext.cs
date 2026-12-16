@@ -25,6 +25,10 @@ namespace IdentityTest.Data
             .HasForeignKey(t => t.SectorId)
             .OnDelete(DeleteBehavior.Cascade);
 
+            builder.Entity<Sector>()
+                .Navigation(s => s.Tables)
+                .AutoInclude();
+
 
             builder.Entity<Table>()
                 .HasMany(t => t.Bookings)

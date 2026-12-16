@@ -10,7 +10,7 @@ namespace RestorantBackend.Models
         public string? Description { get; set; }
 
         [Required]
-        public IList<Table> Tables { get; set; }
+        public IList<Table> Tables { get; set; } = new List<Table>();
 
     }
 }
