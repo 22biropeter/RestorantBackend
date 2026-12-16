@@ -1,4 +1,5 @@
 ﻿using IdentityTest.Models.Identity;
+using Microsoft.AspNetCore.Mvc;
 using RestorantBackend.Models;
 using System.ComponentModel.DataAnnotations;
 
@@ -14,7 +15,83 @@ namespace RestorantBackend.DTOs
 
     public class BookingDTOs
     {
-        [MetadataType(typeof(Booking))]
+
+        public class AdminPut : IBookingPutPost
+        {
+            public string UserId { get; set; }
+            public DateTime CreatedAt { get; set; }
+            public DateTime BookedDate { get; set; }
+            public int Hours { get; set; }
+            public int Guests { get; set; }
+            public bool isCanceled { get; set; } = false;
+            public IList<int> TableIds { get; set; } = new List<int>();
+            public static void SetBooking(Booking booking, AdminPut bookingPutDTO)
+            {
+                booking.UserId = bookingPutDTO.UserId;
+                booking.CreatedAt = bookingPutDTO.CreatedAt;
+                booking.BookedDate = bookingPutDTO.BookedDate;
+                booking.Hours = bookingPutDTO.Hours;
+                booking.Guests = bookingPutDTO.Guests;
+                booking.isCanceled = bookingPutDTO.isCanceled;
+            }
+        }
+
+        [ModelMetadataType(typeof(Booking))]
+        public class AdminPost : IBookingPutPost
+        {
+            public int Id { get; set; }
+            public string UserId { get; set; }
+            public DateTime CreatedAt { get; set; }
+            public DateTime BookedDate { get; set; }
+            public int Hours { get; set; }
+            public int Guests { get; set; }
+            public bool isCanceled { get; set; } = false;
+            public IList<int> TableIds { get; set; } = new List<int>();
+
+            public static Booking ToBooking(AdminPost bookingPostDTO)
+            {
+                return new Booking
+                {
+                    Id = bookingPostDTO.Id,
+                    UserId = bookingPostDTO.UserId,
+                    CreatedAt = bookingPostDTO.CreatedAt,
+                    BookedDate = bookingPostDTO.BookedDate,
+                    Hours = bookingPostDTO.Hours,
+                    Guests = bookingPostDTO.Guests,
+                    isCanceled = bookingPostDTO.isCanceled,
+                };
+            }
+        }
+
+        [ModelMetadataType(typeof(Booking))]
+        public class AdminGet
+        {
+            public int Id { get; set; }
+            public DateTime CreatedAt { get; set; }
+            public DateTime BookedDate { get; set; }
+            public int Hours { get; set; }
+            public int Guests { get; set; }
+            public bool isCanceled { get; set; } = false;
+            public IList<TableDTOs.Get> Tables { get; set; }
+            public IdentityDTOs.GetUser User { get; set; }
+
+            public static BookingDTOs.AdminGet FromBooking(Booking booking)
+            {
+                return new BookingDTOs.AdminGet
+                {
+                    Id = booking.Id,
+                    CreatedAt = booking.CreatedAt,
+                    BookedDate = booking.BookedDate,
+                    Hours = booking.Hours,
+                    Guests = booking.Guests,
+                    isCanceled = booking.isCanceled,
+                    Tables = booking.Tables.Select(TableDTOs.Get.FromTable).ToList(),
+                    User = IdentityDTOs.GetUser.FromUser(booking.User)
+                };
+            }
+        }
+
+        [ModelMetadataType(typeof(Booking))]
         public class UserGet
         {
             public int Id { get; set; }
@@ -40,7 +117,7 @@ namespace RestorantBackend.DTOs
             }
         }
 
-        [MetadataType(typeof(Booking))]
+        [ModelMetadataType(typeof(Booking))]
 
         public class UserPut : IBookingPutPost
         {

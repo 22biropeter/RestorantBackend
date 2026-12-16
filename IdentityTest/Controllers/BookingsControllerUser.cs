@@ -75,7 +75,7 @@ public class BookingsControllerUser : ControllerBase
             return BadRequest("User not found.");
         }
 
-        var validation = await ValidateBookingAsync(bookingDTO, userId, booking.Id);
+        var validation = await BookingsControllerUser.ValidateBookingAsync(_hoursInAdvance, _context, bookingDTO, userId, booking.Id);
         if (validation.Error != null)
             return BadRequest(validation.Error);
 
@@ -117,7 +117,7 @@ public class BookingsControllerUser : ControllerBase
             return BadRequest("User not found.");
         }
 
-        var validation = await ValidateBookingAsync(bookingDTO, userId);
+        var validation = await BookingsControllerUser.ValidateBookingAsync(1, _context, bookingDTO, userId);
         if (validation.Error != null)
             return BadRequest(validation.Error);
 
@@ -162,13 +162,15 @@ public class BookingsControllerUser : ControllerBase
         return _context.Bookings.Any(e => e.Id == id);
     }
 
-    private async Task<(string? Error, List<Table>? Tables)> ValidateBookingAsync(
+    public static async Task<(string? Error, List<Table>? Tables)> ValidateBookingAsync(
+        int hoursInAdvance,
+        RestorantDbContext context,
         IBookingPutPost bookingDTO,
         string userId,
         int? bookingId = null)
     {
-        if (bookingDTO.BookedDate < DateTime.UtcNow + TimeSpan.FromHours(_hoursInAdvance))
-            return ($"You must book at least {_hoursInAdvance} hours in advance.", null);
+        if (bookingDTO.BookedDate < DateTime.UtcNow + TimeSpan.FromHours(hoursInAdvance))
+            return ($"You must book at least {hoursInAdvance} hours in advance.", null);
 
         if (bookingDTO.Hours <= 0)
             return ("Booking duration must be greater than zero.", null);
@@ -182,7 +184,7 @@ public class BookingsControllerUser : ControllerBase
         if (bookingDTO.TableIds.Count != bookingDTO.TableIds.Distinct().Count())
             return ("A table cannot be selected more than once.", null);
 
-        var tables = await _context.Tables
+        var tables = await context.Tables
             .Where(table => bookingDTO.TableIds.Contains(table.Id))
             .ToListAsync();
 
@@ -200,12 +202,12 @@ public class BookingsControllerUser : ControllerBase
             return ($"The selected tables can accommodate {totalCapacity} guests, but {bookingDTO.Guests} guests were requested.", null);
 
         var bookingEnd = bookingDTO.BookedDate.AddHours(bookingDTO.Hours);
-        var activeBookings = _context.Bookings
+        var activeBookings = context.Bookings
             .Where(booking => !booking.isCanceled);
 
         if (bookingId.HasValue)
         {
-            if (await _context.Bookings.FindAsync(bookingId.Value) is { isCanceled: true })
+            if (await context.Bookings.FindAsync(bookingId.Value) is { isCanceled: true })
                 return ("This booking has been canceled, therefore cannot be modified.", tables);
         }
 
