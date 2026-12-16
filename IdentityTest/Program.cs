@@ -72,45 +72,35 @@ namespace IdentityTest
 
             if (app.Environment.IsDevelopment())
             {
-                using var scope = app.Services.CreateScope();
-                var dbContext = scope.ServiceProvider.GetRequiredService<RestorantDbContext>();
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+                const string adminEmail = "admin@admin.com";
+                const string adminRole = "Admin";
 
-                var adminUsers = await dbContext.Users
-                    .Where(user => user.NormalizedEmail == "ADMIN@ADMIN.COM")
-                    .OrderBy(user => user.Id)
+                using var scope = app.Services.CreateScope();
+
+                var roleManager = scope.ServiceProvider
+                    .GetRequiredService<RoleManager<IdentityRole>>();
+
+                var userManager = scope.ServiceProvider
+                    .GetRequiredService<UserManager<User>>();
+
+                // Ensure Admin role exists
+                if (!await roleManager.RoleExistsAsync(adminRole))
+                {
+                    EnsureIdentityOperationSucceeded(
+                        await roleManager.CreateAsync(new IdentityRole(adminRole)));
+                }
+
+                var admins = await userManager.Users
+                    .Where(user => user.NormalizedEmail == adminEmail.ToUpperInvariant())
                     .ToListAsync();
 
-                if (adminUsers.Count > 1)
+                foreach (var admin in admins)
                 {
-                    dbContext.Users.RemoveRange(adminUsers.Skip(1));
-                    await dbContext.SaveChangesAsync();
-                }
-
-                if (!await roleManager.RoleExistsAsync("Admin"))
-                {
-                    await roleManager.CreateAsync(new IdentityRole("Admin"));
-                }
-
-                var admin = await userManager.FindByEmailAsync("admin@admin.com");
-
-                if (admin == null)
-                {
-                    admin = new User
+                    if (!await userManager.IsInRoleAsync(admin, adminRole))
                     {
-                        UserName = "admin",
-                        Email = "admin@admin.com",
-                        EmailConfirmed = true,
-                        PhoneNumberConfirmed = true,
-                    };
-                    var createResult = await userManager.CreateAsync(admin, "admin");
-                    EnsureIdentityOperationSucceeded(createResult);
-                }
-
-                if (admin != null && !await userManager.IsInRoleAsync(admin, "Admin"))
-                {
-                    await userManager.AddToRoleAsync(admin, "Admin");
+                        EnsureIdentityOperationSucceeded(
+                            await userManager.AddToRoleAsync(admin, adminRole));
+                    }
                 }
             }
 

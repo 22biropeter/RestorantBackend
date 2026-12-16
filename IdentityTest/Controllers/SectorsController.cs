@@ -23,6 +23,7 @@ public class SectorsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<SectorDTOs.Get>>> GetSector()
     {
+        Console.WriteLine(User.IsInRole("Admin"));
         var sectors = await _context.Sectors.Include(s => s.Tables).ToListAsync();
         return sectors.Select(SectorDTOs.Get.FromSector).ToList();
     }

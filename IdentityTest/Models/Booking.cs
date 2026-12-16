@@ -18,6 +18,8 @@ namespace RestorantBackend.Models
         [Required]
         [Range(1, 100)]
         public int Guests { get; set; }
+        [Required]
+        public bool isCanceled { get; set; } = false;
 
         [Required]
         public IList<Table> Tables { get; set; }
