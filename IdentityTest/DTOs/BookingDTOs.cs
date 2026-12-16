@@ -15,6 +15,11 @@ namespace RestorantBackend.DTOs
 
     public class BookingDTOs
     {
+        public record NA(int[] TableIds, DateTime Start, DateTime End);
+        public class NotAvailable
+        {
+            public IList<NA> BookedDates { get; set; }
+        }
 
         public class AdminPut : IBookingPutPost
         {

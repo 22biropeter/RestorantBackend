@@ -22,7 +22,6 @@ public class BookingsControllerUser : ControllerBase
         _userManager = userManager;
     }
 
-    // GET: api/Booking
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BookingDTOs.UserGet>>> GetBooking()
     {
@@ -36,6 +35,24 @@ public class BookingsControllerUser : ControllerBase
         return bookings
             .Select(BookingDTOs.UserGet.FromBooking)
             .ToList();
+    }
+
+    // GET: api/Booking
+    [HttpGet("not-available")]
+    public async Task<ActionResult<IEnumerable<BookingDTOs.NotAvailable>>> GetNotAvailable()
+    {
+        var userId = _userManager.GetUserId(User);
+
+        var na = new BookingDTOs.NotAvailable{ BookedDates =
+            await _context.Bookings
+                .Select(b => new BookingDTOs.NA(
+                    b.Tables.Select(t => t.Id).ToArray(),
+                    b.BookedDate,
+                    b.BookedDate.AddHours(b.Hours)))
+                .ToListAsync()
+        };
+
+        return Ok(na);
     }
 
     // GET: api/Booking/5
