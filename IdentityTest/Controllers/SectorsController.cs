@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using IdentityTest.Models.Identity;
 
-[Authorize(Roles = "Admin")]
+[Authorize]
 [Route("api/[controller]")]
 [ApiController]
 public class SectorsController : ControllerBase
@@ -41,6 +41,7 @@ public class SectorsController : ControllerBase
         return SectorDTOs.Get.FromSector(sector);
     }
 
+    [Authorize(Roles = "Admin")]
     // PUT: api/Sector/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
@@ -76,8 +77,43 @@ public class SectorsController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = "Admin")]
+    [HttpPut("clear/{id}")]
+    public async Task<IActionResult> PutSector(int? id)
+    {
+        if (!_context.Sectors.Any(e => e.Id == id))
+        {
+            return BadRequest($"Sector with id {id} not found");
+        }
+
+        var existingSector = await _context.Sectors.Include(s => s.Tables).FirstOrDefaultAsync(s => s.Id == id);
+
+        existingSector.Tables.Clear();
+
+        _context.Entry(existingSector).State = EntityState.Modified;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!SectorExists(id))
+            {
+                return NotFound();
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        return NoContent();
+    }
+
     // POST: api/Sector
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<SectorDTOs.Get>> PostSector(SectorDTOs.Post sectorPostDTO)
     {
@@ -89,6 +125,7 @@ public class SectorsController : ControllerBase
     }
 
     // DELETE: api/Sector/5
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteSector(int? id)
     {

@@ -15,7 +15,10 @@ namespace IdentityTest
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.CustomSchemaIds(type => type.FullName?.Replace('+', '.') ?? type.Name);
+            });
 
             builder.Services.AddDbContext<RestorantDbContext>(options =>
                 options.UseSqlite(builder.Configuration.GetConnectionString("RestorantDbConnection")));

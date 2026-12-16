@@ -12,7 +12,7 @@ namespace RestorantBackend.DTOs
             public int Id { get; set; }
             public int Number { get; set; }
             public string? Description { get; set; }
-            public IList<TableDTOs.GetForSector> Tables { get; set; }
+            public IList<TableDTOs.Get> Tables { get; set; }
 
             public static Get FromSector(Sector sector)
             {
@@ -21,7 +21,7 @@ namespace RestorantBackend.DTOs
                     Id = sector.Id,
                     Number = sector.Number,
                     Description = sector.Description,
-                    Tables = sector.Tables.Select(TableDTOs.GetForSector.FromTable).ToList()
+                    Tables = sector.Tables.Select(TableDTOs.Get.FromTable).ToList()
                 };
             }
         }

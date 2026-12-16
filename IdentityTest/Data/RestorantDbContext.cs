@@ -51,6 +51,8 @@ namespace IdentityTest.Data
                 .HasForeignKey(b => b.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.Entity<Table>().HasIndex(t => t.Number).IsUnique();
+
             base.OnModelCreating(builder);
         }
 

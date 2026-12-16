@@ -12,8 +12,6 @@ namespace RestorantBackend.Models
         [Range(1, 10)]
         public int Capacity { get; set; }
         [Required]
-        public bool IsAvailable { get; set; } = true;
-        [Required]
         public int SectorId { get; set; }
 
         public Sector? Sector { get; set; }
